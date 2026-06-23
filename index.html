@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ChicTrip 2.0 · Points Calculator</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#1B3A5B;--navyD:#0F2540;--gold:#E1A800;--teal:#0D7A7A;
+  --red:#C0392B;--green:#0A7A50;--bg:#F1F4F8;--white:#FFFFFF;
+  --grey:#6B7280;--border:#E2E8F0;--amber:#92400E;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',sans-serif;
+  background:var(--bg);color:var(--navy);min-height:100vh;font-size:14px;line-height:1.5}
+
+/* ── BANNER ── */
+.banner{background:var(--gold);padding:16px 20px 14px}
+.banner-eyebrow{display:inline-flex;align-items:center;gap:5px;
+  background:rgba(0,0,0,.18);color:#fff;
+  padding:2px 9px;border-radius:20px;font-size:10px;font-weight:700;
+  letter-spacing:.06em;margin-bottom:8px}
+.banner-title{font-size:20px;font-weight:800;color:#fff;margin-bottom:3px;letter-spacing:-.01em}
+.banner-dates{font-size:13px;color:rgba(255,255,255,.85);font-weight:600;margin-bottom:6px}
+.banner-bonus{display:flex;gap:6px;flex-wrap:wrap}
+.b-chip{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;
+  background:rgba(255,255,255,.25);color:#fff}
+
+/* ── SCENARIO ── */
+.scenario{background:var(--navyD);padding:13px 20px}
+.sc-label{font-size:10px;font-weight:700;color:var(--gold);
+  letter-spacing:.07em;text-transform:uppercase;margin-bottom:5px}
+.sc-text{font-size:13px;color:rgba(255,255,255,.82);line-height:1.6}
+.sc-text strong{color:#fff}
+.sc-note{margin-top:6px;font-size:11px;color:rgba(255,255,255,.5);
+  padding:5px 10px;border-left:2px solid var(--gold);background:rgba(255,255,255,.05)}
+
+/* ── STICKY SUMMARY BAR ── */
+.sum-bar{position:sticky;top:0;background:var(--navy);
+  display:flex;padding:10px 20px;gap:4px;z-index:20;
+  box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.sum-item{flex:1;text-align:center;padding:2px 4px}
+.sum-label{font-size:9px;color:rgba(255,255,255,.5);
+  text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.sum-val{font-size:19px;font-weight:800;color:#fff;white-space:nowrap}
+.sum-val.gold{color:var(--gold)}
+.sum-val.sky{color:#93C5FD}
+.sum-val.mint{color:#6EE7B7}
+.sum-val.red{color:#FCA5A5}
+.sum-divider{width:1px;background:rgba(255,255,255,.15);align-self:stretch}
+
+/* ── CONTAINER ── */
+.wrap{max-width:700px;margin:0 auto;padding:14px 14px 40px}
+
+/* ── CARD ── */
+.card{background:var(--white);border-radius:12px;
+  border:1px solid var(--border);margin-bottom:12px;overflow:hidden}
+.card-head{padding:12px 16px;border-bottom:1px solid var(--border)}
+.card-head h3{font-size:11px;font-weight:700;color:var(--grey);
+  text-transform:uppercase;letter-spacing:.06em}
+.card-body{padding:14px 16px}
+
+/* ── TRANSPORT CARDS ── */
+.t-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.t-card{border:2px solid var(--border);border-radius:10px;
+  padding:12px 8px;cursor:pointer;text-align:center;transition:all .15s;user-select:none}
+.t-card:hover{border-color:var(--teal);background:#F0FAFA}
+.t-card.active{border-color:var(--teal);background:#E8F6F6}
+.t-icon{font-size:26px;margin-bottom:4px}
+.t-name{font-size:12px;font-weight:700;color:var(--navy);margin-bottom:2px}
+.t-sub{font-size:10px;color:var(--grey);margin-bottom:4px}
+.t-bonus{font-size:11px;font-weight:700;color:var(--teal)}
+.t-fare{font-size:10px;color:var(--grey);margin-top:3px}
+.t-card.active .t-name{color:var(--teal)}
+.cap-warn{display:none;font-size:11px;color:var(--red);
+  margin-top:8px;padding:6px 10px;background:#FEF2F2;border-radius:6px}
+
+/* ── SLIDERS ── */
+.sl-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sl-label{font-size:13px;color:var(--navy);min-width:155px;flex-shrink:0}
+.sl-hint{display:block;font-size:10px;color:var(--grey);margin-top:1px}
+input[type=range]{flex:1;accent-color:var(--teal);cursor:pointer}
+.sl-val{font-size:14px;font-weight:700;color:var(--navy);min-width:54px;text-align:right}
+
+/* ── BONUS STRIP ── */
+.bonus-strip{background:#F0FDF4;border:1px solid #BBF7D0;
+  border-radius:8px;padding:10px 13px;margin-top:4px}
+.bonus-strip-label{font-size:10px;font-weight:700;color:#065F46;
+  text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.bonus-eq{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.bchip{padding:3px 9px;border-radius:4px;font-size:12px;font-weight:700}
+.bchip-base{background:#E5E7EB;color:#374151}
+.bchip-yoxi{background:#DBEAFE;color:#1E40AF}
+.bchip-irent{background:#EDE9FE;color:#5B21B6}
+.bchip-fest{background:#FEF3C7;color:#92400E}
+.bonus-result{font-size:17px;font-weight:800;color:#065F46}
+.bonus-op{color:#9CA3AF;font-size:13px}
+
+/* ── THREE-PARTY GRID ── */
+.party-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.p-card{border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+.p-head{padding:10px 12px}
+.p-role{font-size:9px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;margin-bottom:2px;opacity:.7}
+.p-name{font-size:13px;font-weight:700}
+.p-body{padding:10px 12px;background:var(--white)}
+.pr{display:flex;justify-content:space-between;align-items:baseline;
+  padding:3px 0;font-size:11.5px;border-bottom:.5px solid #F3F4F6}
+.pr:last-of-type{border-bottom:none}
+.pr-label{color:var(--grey)}
+.pr-neg{color:var(--red);font-weight:700}
+.pr-pos{color:var(--green);font-weight:700}
+.pr-neu{color:var(--navy);font-weight:700}
+.pr-dim{color:#9CA3AF}
+.p-net{padding:8px 10px;border-radius:7px;margin-top:8px;text-align:center}
+.p-net-label{font-size:10px;font-weight:600;opacity:.8;margin-bottom:2px}
+.p-net-val{font-size:21px;font-weight:800}
+.p-insight{font-size:10px;color:var(--grey);font-style:italic;
+  margin-top:7px;line-height:1.5;padding-top:6px;
+  border-top:.5px solid var(--border)}
+
+/* Host: amber */
+.p-host .p-head{background:#FFFBEB}
+.p-host .p-role{color:#92400E}
+.p-host .p-name{color:#78350F}
+.p-host .p-net{background:#FFFBEB}
+.p-host .p-net-label{color:#92400E}
+.p-host .p-net-val{color:#78350F}
+
+/* Traveller: teal */
+.p-traveller .p-head{background:#F0FAFA}
+.p-traveller .p-role{color:#0D7A7A}
+.p-traveller .p-name{color:#064E3B}
+.p-traveller .p-net{background:#F0FAFA}
+.p-traveller .p-net-label{color:#0D7A7A}
+.p-traveller .p-net-val{color:#064E3B}
+
+/* Hotai: navy */
+.p-hotai .p-head{background:#EFF6FF}
+.p-hotai .p-role{color:#1E40AF}
+.p-hotai .p-name{color:#1E3A8A}
+.p-hotai .p-net{background:#EFF6FF}
+.p-hotai .p-net-label{color:#1E40AF}
+.p-hotai .p-net-val{color:#1E3A8A}
+.p-hotai .p-net-val.pos{color:#065F46}
+.p-hotai .p-net-val.neg{color:#991B1B}
+
+/* ── MONEY FLOW ── */
+.flow-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.fl-item{text-align:center;padding:11px 6px;
+  background:#F9FAFB;border-radius:8px;border:1px solid var(--border)}
+.fl-icon{font-size:20px;margin-bottom:4px}
+.fl-amt{font-size:16px;font-weight:700;color:var(--navy);margin-bottom:2px}
+.fl-label{font-size:10px;color:var(--grey);line-height:1.4}
+.fl-note{font-size:11px;color:var(--grey);line-height:1.5;
+  margin-top:8px;padding:8px 10px;background:#FFFBEB;
+  border-radius:7px;border:1px solid #FDE68A}
+
+/* ── c EXPLAINER ── */
+.explainer{background:#F8FAFC;border-radius:8px;padding:12px 14px;margin-top:10px}
+.explainer p{font-size:12px;color:#374151;line-height:1.65;margin-bottom:7px}
+.explainer p:last-child{margin-bottom:0}
+.explainer .exhl{color:var(--navy);font-weight:700}
+.explainer .note{border-left:3px solid var(--teal);
+  padding-left:10px;color:var(--teal)}
+
+/* ── FOOTER ── */
+.footer{text-align:center;padding:24px 16px 8px;
+  font-size:11px;color:var(--grey)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:520px){
+  .t-grid{grid-template-columns:1fr}
+  .t-card{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px}
+  .t-icon{font-size:22px;flex-shrink:0}
+  .party-grid{grid-template-columns:1fr}
+  .flow-grid{grid-template-columns:repeat(2,1fr)}
+  .sum-val{font-size:16px}
+  .sl-label{min-width:130px}
+  .wrap{padding:10px 10px 40px}
+}
+</style>
+</head>
+<body>
+
+<div class="banner">
+  <div class="banner-eyebrow">🥭 SYSTEM FEATURED ACTIVITY</div>
+  <div class="banner-title">Mango Season · 玉井芒果季</div>
+  <div class="banner-dates">6 / 15 – 7 / 31, 2025 &nbsp;·&nbsp; Take Yoxi to Yuching, eat fresh mangoes</div>
+  <div class="banner-bonus">
+    <span class="b-chip">🚗 Yoxi ride +50% pts</span>
+    <span class="b-chip">🥭 Festival season +20% pts</span>
+    <span class="b-chip">Combined → B = 1.70</span>
+  </div>
+</div>
+
+<div class="scenario">
+  <div class="sc-label">Scenario</div>
+  <div class="sc-text">
+    <strong>1 Taiwanese host + 2 foreign travellers</strong>, strangers matched through ChicTrip.
+    Meet at <strong>南門公園 Nanmen Park</strong>, Tainan → take transport together to Yuching.
+  </div>
+  <div class="sc-note">
+    🛒 All food, drinks, souvenirs &amp; entrance fees in Yuching are paid <strong>directly and individually</strong> — not via ChicTrip. Only matching fee and transport are calculated here.
+  </div>
+</div>
+
+<div class="sum-bar">
+  <div class="sum-item">
+    <div class="sum-label">Host earns</div>
+    <div class="sum-val gold" id="s-host">153 pts</div>
+  </div>
+  <div class="sum-divider"></div>
+  <div class="sum-item">
+    <div class="sum-label">Each traveller</div>
+    <div class="sum-val sky" id="s-guest">85 pts</div>
+  </div>
+  <div class="sum-divider"></div>
+  <div class="sum-item">
+    <div class="sum-label">Hotai NB</div>
+    <div class="sum-val mint" id="s-nb">+NT$808</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<div class="card">
+  <div class="card-head"><h3>Transport mode — Nanmen Park → Yuching (≈ 40 km)</h3></div>
+  <div class="card-body">
+    <div class="t-grid">
+      <div class="t-card active" id="tc-sedan" onclick="setTransport('sedan')">
+        <div class="t-icon">🚗</div>
+        <div class="t-name">Yoxi 轎車 Sedan</div>
+        <div class="t-sub">≤ 4 passengers · Yoxi-owned</div>
+        <div class="t-bonus">Transport bonus +50%</div>
+        <div class="t-fare">Charter fare: NT$1,200</div>
+      </div>
+      <div class="t-card" id="tc-mpv" onclick="setTransport('mpv')">
+        <div class="t-icon">🚐</div>
+        <div class="t-name">Yoxi 廂型車 MPV</div>
+        <div class="t-sub">≤ 7 passengers · Yoxi-owned</div>
+        <div class="t-bonus">Transport bonus +50%</div>
+        <div class="t-fare">Charter fare: NT$1,600</div>
+      </div>
+      <div class="t-card" id="tc-irent" onclick="setTransport('irent')">
+        <div class="t-icon">🔑</div>
+        <div class="t-name">iRent + 主揪自駕</div>
+        <div class="t-sub">Host rents &amp; drives · ≤ 4 pax</div>
+        <div class="t-bonus">Transport bonus +20%</div>
+        <div class="t-fare">Rental: NT$518 + fuel: NT$250</div>
+      </div>
+    </div>
+    <div class="cap-warn" id="cap-warn">⚠️ Sedan / iRent capacity (4 pax) exceeded for this group size. Switch to Yoxi MPV.</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head"><h3>Parameters — adjust to match your scenario</h3></div>
+  <div class="card-body">
+
+    <div class="sl-row">
+      <div class="sl-label">Foreign travellers (n)
+        <span class="sl-hint">Matching fee: NT$50 × n</span></div>
+      <input type="range" min="1" max="6" value="2" step="1" id="sl-n" oninput="calc()">
+      <div class="sl-val" id="out-n">2</div>
+    </div>
+
+    <div class="sl-row">
+      <div class="sl-label">Total hours (h)
+        <span class="sl-hint">Transit (2h) + local time. Affects cost & pts.</span></div>
+      <input type="range" min="3" max="8" value="4.5" step="0.5" id="sl-h" oninput="calc()">
+      <div class="sl-val" id="out-h">4.5 hr</div>
+    </div>
+
+    <div class="sl-row">
+      <div class="sl-label">c — Hotai cost / pt
+        <span class="sl-hint">See breakdown below ↓</span></div>
+      <input type="range" min="0.20" max="0.90" value="0.50" step="0.05" id="sl-c" oninput="calc()">
+      <div class="sl-val" id="out-c">0.50</div>
+    </div>
+
+    <div class="sl-row">
+      <div class="sl-label">Platform ops / activity
+        <span class="sl-hint">Server, support, overhead (NT$)</span></div>
+      <input type="range" min="20" max="200" value="50" step="10" id="sl-ops" oninput="calc()">
+      <div class="sl-val" id="out-ops">NT$50</div>
+    </div>
+
+    <div class="bonus-strip">
+      <div class="bonus-strip-label">Live bonus multiplier</div>
+      <div class="bonus-eq">
+        <span class="bchip bchip-base">1 base</span>
+        <span class="bonus-op">+</span>
+        <span class="bchip" id="bchip-t">Yoxi +50%</span>
+        <span class="bonus-op">+</span>
+        <span class="bchip bchip-fest">Mango season +20%</span>
+        <span class="bonus-op">=</span>
+        <span class="bonus-result" id="b-val">B = 1.70</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head"><h3>Three-party cost &amp; points breakdown</h3></div>
+  <div class="card-body">
+    <div class="party-grid">
+
+      <div class="p-card p-host">
+        <div class="p-head">
+          <div class="p-role">主揪 · Taiwanese host</div>
+          <div class="p-name">1 person</div>
+        </div>
+        <div class="p-body">
+          <div class="pr"><span class="pr-label">Matching fee</span><span class="pr-dim">NT$0</span></div>
+          <div class="pr"><span class="pr-label">Transport share</span><span class="pr-neg" id="h-tr">–NT$650</span></div>
+          <div class="pr" style="font-weight:700"><span class="pr-label">Total via ChicTrip</span><span class="pr-neu" id="h-tot">NT$650</span></div>
+          <div class="pr"><span class="pr-label">Points earned</span><span class="pr-pos" id="h-pts">230 pts</span></div>
+          <div class="pr"><span class="pr-label">≈ NT$ value</span><span class="pr-pos" id="h-val">NT$230</span></div>
+          <div class="p-net">
+            <div class="p-net-label">Net ChicTrip cost</div>
+            <div class="p-net-val" id="h-net">NT$420</div>
+          </div>
+          <div class="p-insight" id="h-insight">Wanted to eat mango anyway. Brought foreign friends — earned points back into the Hotai ecosystem.</div>
+        </div>
+      </div>
+
+      <div class="p-card p-traveller">
+        <div class="p-head">
+          <div class="p-role">外籍遊客 · Each traveller</div>
+          <div class="p-name" id="t-count">× 2 persons</div>
+        </div>
+        <div class="p-body">
+          <div class="pr"><span class="pr-label">Matching fee</span><span class="pr-neg">–NT$50</span></div>
+          <div class="pr"><span class="pr-label">Transport share</span><span class="pr-neg" id="t-tr">–NT$650</span></div>
+          <div class="pr" style="font-weight:700"><span class="pr-label">Total via ChicTrip</span><span class="pr-neu" id="t-tot">NT$700</span></div>
+          <div class="pr"><span class="pr-label">Points earned</span><span class="pr-pos" id="t-pts">85 pts</span></div>
+          <div class="pr"><span class="pr-label">≈ NT$ value</span><span class="pr-pos" id="t-val">NT$85</span></div>
+          <div class="p-net">
+            <div class="p-net-label">Net ChicTrip cost</div>
+            <div class="p-net-val" id="t-net">NT$615</div>
+          </div>
+          <div class="p-insight">Zero planning, zero navigation. Gets a local who knows the best mango spots — all from NT$<span id="t-net-plain">615</span> through the platform.</div>
+        </div>
+      </div>
+
+      <div class="p-card p-hotai">
+        <div class="p-head">
+          <div class="p-role">和泰 · Hotai ecosystem</div>
+          <div class="p-name">ChicTrip + Yoxi / iRent</div>
+        </div>
+        <div class="p-body">
+          <div class="pr"><span class="pr-label">Matching fees</span><span class="pr-pos" id="ho-fees">+NT$100</span></div>
+          <div class="pr"><span class="pr-label">Transport Y</span><span class="pr-pos" id="ho-y">+NT$1,545</span></div>
+          <div class="pr" style="font-weight:700"><span class="pr-label">Gross revenue</span><span class="pr-pos" id="ho-gross">NT$1,645</span></div>
+          <div class="pr"><span class="pr-label">Points cost (T × c)</span><span class="pr-neg" id="ho-pc">–NT$200</span></div>
+          <div class="pr"><span class="pr-label">Platform ops</span><span class="pr-neg" id="ho-ops">–NT$50</span></div>
+          <div class="p-net">
+            <div class="p-net-label">Net benefit / activity</div>
+            <div class="p-net-val pos" id="ho-nb">+NT$1,395</div>
+          </div>
+          <div class="p-insight">An otherwise-empty Yoxi now carries passengers — fixed cost recovered. NB is sensitive to c; drag the slider to test breakeven.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head"><h3>Where does the group's transport money go?</h3></div>
+  <div class="card-body">
+    <div class="flow-grid">
+      <div class="fl-item">
+        <div class="fl-icon">📱</div>
+        <div class="fl-amt" id="fl-fees">NT$100</div>
+        <div class="fl-label">ChicTrip matching fees</div>
+      </div>
+      <div class="fl-item">
+        <div class="fl-icon">🚗</div>
+        <div class="fl-amt" id="fl-fare">NT$1,950</div>
+        <div class="fl-label">Yoxi / iRent fare to Hotai</div>
+      </div>
+      <div class="fl-item" style="background:#FFF7ED;border-color:#FDE68A">
+        <div class="fl-icon">⛽</div>
+        <div class="fl-amt" id="fl-fuel">NT$0</div>
+        <div class="fl-label">Fuel (iRent only, to gas station)</div>
+      </div>
+      <div class="fl-item" style="background:#F0FDF4;border-color:#BBF7D0">
+        <div class="fl-icon">⭐</div>
+        <div class="fl-amt" style="color:#065F46" id="fl-pts">400 pts</div>
+        <div class="fl-label">Points loop back into Hotai</div>
+      </div>
+    </div>
+    <div class="fl-note">🛒 Food, souvenirs, and entrance fees are paid <strong>directly at each vendor</strong> and are not part of ChicTrip's revenue or cost model — they flow straight into the Yuching local economy.</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head"><h3>What does c actually include?</h3></div>
+  <div class="card-body">
+    <div class="explainer">
+      <p><span class="exhl">c = Hotai's effective cost to issue 1 Hotai Point.</span> It is a composite rate that bundles two components:</p>
+      <p><strong>① Redemption liability</strong> (main component): When a user redeems 1 pt at Hotai Mall, Toyota vehicle purchase, or maintenance service, Hotai provides NT$1 of goods or service. At typical Hotai Mall gross margins and accounting for breakage (points that expire without use), the effective cost per point falls between NT$0.30 and NT$0.70.</p>
+      <p><strong>② Platform operating overhead allocated per point</strong>: App infrastructure, customer support, data systems, and backend engineering — divided across all points issued each month. At modest scale this adds NT$0.05–0.15 per point; it shrinks as activity volume grows.</p>
+      <p class="note"><strong>NOT in c:</strong> Yoxi and iRent variable costs (fuel, driver variable pay, vehicle maintenance) are already deducted when computing Y_transport shown above. Adding them to c again would double-count.</p>
+    </div>
+    <div class="explainer" style="margin-top:8px;border-left:3px solid var(--gold)">
+      <p><span class="exhl">Why Yoxi gets +50% and iRent gets +20%</span></p>
+      <p>Yoxi carries a larger bonus because Hotai operates the full driver network — recovering fixed driver costs and vehicle depreciation directly. iRent is self-service; the host drives, so Hotai's marginal contribution per trip is lower. The bonus gap creates a natural incentive for hosts to design activities that use Yoxi over iRent.</p>
+    </div>
+  </div>
+</div>
+
+</div><div class="footer">ChicTrip 2.0 &nbsp;·&nbsp; NCKU ICID UX Research 2026 &nbsp;·&nbsp; All figures are illustrative estimates for executive reference</div>
+
+<script>
+const PH=30, PG=50, F=50, FEST=0.20;
+let mode='sedan';
+
+function setTransport(m){
+  mode=m;
+  ['sedan','mpv','irent'].forEach(k=>{
+    document.getElementById('tc-'+k).classList.toggle('active',k===m);
+  });
+  calc();
+}
+
+function $id(id){return document.getElementById(id)}
+function nt(v){return 'NT$'+Math.round(v)}
+
+function calc(){
+  const n = +$id('sl-n').value;
+  const h = +$id('sl-h').value;
+  const c = +$id('sl-c').value;
+  const ops = +$id('sl-ops').value;
+  
+  // Dynamic cost modelling based on total hours (h)
+  const TR_dynamic = {
+    sedan: {
+      fare: 1000 + (h > 2 ? (h - 2) * 300 : 0),
+      fuel: 0,
+      varCost: 280 + (h > 2 ? (h - 2) * 50 : 0),
+      maxPax: 4, tBonus: .50, label: 'Yoxi +50%', cls: 'bchip-yoxi'
+    },
+    mpv: {
+      fare: 1400 + (h > 2 ? (h - 2) * 400 : 0),
+      fuel: 0,
+      varCost: 350 + (h > 2 ? (h - 2) * 60 : 0),
+      maxPax: 7, tBonus: .50, label: 'Yoxi +50%', cls: 'bchip-yoxi'
+    },
+    irent: {
+      fare: Math.round(h * 115),
+      fuel: 250,
+      varCost: Math.round(h * 20),
+      maxPax: 4, tBonus: .20, label: 'iRent +20%', cls: 'bchip-irent'
+    }
+  };
+  
+  const tr = TR_dynamic[mode];
+  const totalPax = n + 1;
+
+  // Visualise active pricing details in transport selector cards
+  ['sedan','mpv','irent'].forEach(k => {
+    const card = $id('tc-'+k);
+    if(card) {
+      const currentTr = TR_dynamic[k];
+      const fareText = k === 'irent' 
+        ? `Rental: NT$${currentTr.fare} + fuel: NT$${currentTr.fuel}`
+        : `Charter fare: NT$${currentTr.fare}`;
+      card.querySelector('.t-fare').textContent = fareText;
+    }
+  });
+
+  // Labels
+  $id('out-n').textContent = n;
+  $id('out-h').textContent = h.toFixed(1) + ' hr';
+  $id('out-c').textContent = c.toFixed(2);
+  $id('out-ops').textContent = nt(ops);
+
+  // Capacity warning
+  $id('cap-warn').style.display = (totalPax > tr.maxPax && mode !== 'mpv') ? 'block' : 'none';
+
+  // Multiplier
+  const B = parseFloat((1 + tr.tBonus + FEST).toFixed(2));
+  const chip = $id('bchip-t');
+  chip.textContent = tr.label;
+  chip.className = 'bchip ' + tr.cls;
+  $id('b-val').textContent = 'B = ' + B.toFixed(2);
+
+  // Points
+  const hostBase = Math.round(PH * h);
+  const hostPts = Math.round(hostBase * B);
+  const guestPts = Math.round(PG * B);
+  const T = hostPts + (n * guestPts);
+
+  // Transport economics
+  const Y = tr.fare - tr.varCost;
+  const perPerson = Math.round((tr.fare + tr.fuel) / totalPax);
+
+  // Revenue / cost
+  const fees = n * F;
+  const ptsCost = Math.round(T * c);
+  const nb = fees + Y - ptsCost - ops;
+
+  // HOST
+  $id('h-tr').textContent = '–' + nt(perPerson);
+  $id('h-tot').textContent = nt(perPerson);
+  $id('h-pts').textContent = hostPts + ' pts';
+  $id('h-val').textContent = nt(hostPts);
+  $id('h-net').textContent = nt(Math.max(0, perPerson - hostPts));
+
+  // TRAVELLER
+  const tTot = F + perPerson;
+  const tNet = Math.max(0, tTot - guestPts);
+  $id('t-count').textContent = '× ' + n + ' person' + (n > 1 ? 's' : '');
+  $id('t-tr').textContent = '–' + nt(perPerson);
+  $id('t-tot').textContent = nt(tTot);
+  $id('t-pts').textContent = guestPts + ' pts';
+  $id('t-val').textContent = nt(guestPts);
+  $id('t-net').textContent = nt(tNet);
+  $id('t-net-plain').textContent = tNet;
+
+  // HOTAI
+  const gross = fees + Y;
+  const nbEl = $id('ho-nb');
+  $id('ho-fees').textContent = '+' + nt(fees);
+  $id('ho-y').textContent = '+' + nt(Y);
+  $id('ho-gross').textContent = nt(gross);
+  $id('ho-pc').textContent = '–' + nt(ptsCost);
+  $id('ho-ops').textContent = '–' + nt(ops);
+  nbEl.textContent = (nb >= 0 ? '+' : '') + nt(nb);
+  nbEl.className = 'p-net-val ' + (nb >= 0 ? 'pos' : 'neg');
+
+  // Summary bar
+  $id('s-host').textContent = hostPts + ' pts';
+  $id('s-guest').textContent = guestPts + ' pts';
+  const snb = $id('s-nb');
+  snb.textContent = (nb >= 0 ? '+' : '') + nt(nb);
+  snb.className = 'sum-val ' + (nb >= 0 ? 'mint' : 'red');
+
+  // Money flow
+  $id('fl-fees').textContent = nt(fees);
+  $id('fl-fare').textContent = nt(tr.fare);
+  $id('fl-fuel').textContent = nt(tr.fuel);
+  $id('fl-pts').textContent = T + ' pts';
+}
+
+calc();
+</script>
+</body>
+</html>
